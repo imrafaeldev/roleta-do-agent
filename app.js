@@ -454,6 +454,11 @@
     el.resultadoCartao.classList.add("revelar");
 
     EF.som.revelar();
+    // se o resultado ficou abaixo da tela, rola até ele
+    const r = el.resultadoCartao.getBoundingClientRect();
+    if (r.bottom > window.innerHeight && el.resultado.scrollIntoView) {
+      el.resultado.scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "nearest" });
+    }
     if (!calmo && cartao) {
       el.janela.classList.remove("impacto");
       void el.janela.offsetWidth;
