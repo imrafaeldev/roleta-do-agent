@@ -2,7 +2,7 @@
 
 Não sabe com quem jogar a próxima partida de VALORANT? Gire a roleta e deixe a sorte escolher o seu agent.
 
-**Jogar agora:** https://imrafaeldev.github.io/roleta-do-agent/
+Depois de ativar o GitHub Pages (veja abaixo), o jogo fica em https://imrafaeldev.github.io/roleta-do-agent/
 
 ## O que dá para fazer
 
@@ -20,6 +20,12 @@ Não sabe com quem jogar a próxima partida de VALORANT? Gire a roleta e deixe a
 python3 -m http.server 8000
 # depois abra http://localhost:8000
 ```
+
+## Como publicar no GitHub Pages
+
+1. No GitHub gratuito, o Pages só funciona em repositório público: em **Settings > General > Danger Zone**, use **Change visibility** e escolha **Public**.
+2. Em **Settings > Pages**, em **Build and deployment**, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`, e salve.
+3. Em um ou dois minutos o jogo aparece em https://imrafaeldev.github.io/roleta-do-agent/
 
 ## Como incluir um agent novo
 
