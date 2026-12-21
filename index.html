@@ -6,7 +6,7 @@
   <title>Roleta do Agent</title>
   <meta name="description" content="Gire a roleta e descubra com qual agent você vai jogar a próxima partida. Filtre por classe.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2321d4a8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230d1117'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <main class="app">
@@ -43,7 +43,6 @@
     <section class="resultado" id="resultado" aria-live="polite" hidden>
       <p class="rotulo">Seu agent é</p>
       <div class="resultado-cartao" id="resultado-cartao"></div>
-      <p class="credito" id="credito" hidden></p>
     </section>
 
     <section class="historico painel" aria-labelledby="titulo-historico">
@@ -57,16 +56,10 @@
 
     <footer class="rodape">
       <p>Projeto de fã, sem ligação com a Riot Games. VALORANT e os nomes dos agents são marcas da Riot Games, Inc.</p>
-      <details class="creditos">
-        <summary>Créditos das fotos</summary>
-        <p>As fotos são de cosplayers, publicadas no Wikimedia Commons com licença Creative Commons. Agents sem foto livre usam o visual padrão.</p>
-        <ul id="lista-creditos"></ul>
-      </details>
     </footer>
   </main>
 
-  <script src="agents.js?v=3"></script>
-  <script src="imagens.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="agents.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
