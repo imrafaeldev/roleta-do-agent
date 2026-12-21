@@ -455,7 +455,7 @@
 
     EF.som.revelar();
     // se o resultado ficou abaixo da tela, rola até ele
-    const r = el.resultadoCartao.getBoundingClientRect();
+    const r = el.resultado.getBoundingClientRect();
     if (r.bottom > window.innerHeight && el.resultado.scrollIntoView) {
       el.resultado.scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "nearest" });
     }
