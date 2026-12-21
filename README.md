@@ -12,6 +12,8 @@ Depois de ativar o GitHub Pages (veja abaixo), o jogo fica em https://imrafaelde
 - Evitar que o mesmo agent saia duas vezes seguidas (opção ligada por padrão).
 - Ver os últimos 10 sorteios. Os filtros e o histórico ficam salvos no navegador.
 - Girar com a tecla **Espaço**.
+- Efeitos: giro com freada dramática, brilho na cor da classe, faíscas e confetes na revelação, tremida e clarão.
+- Sons gerados no próprio navegador, com botão para desligar. Quem usa "reduzir movimento" no sistema recebe uma versão sem animações fortes.
 
 ## Como rodar no seu computador
 
@@ -47,9 +49,10 @@ Classes válidas: \`duelista\`, \`iniciador\`, \`controlador\`, \`sentinela\`.
 | Arquivo | Para que serve |
 | --- | --- |
 | \`index.html\` | Página do jogo |
-| \`style.css\` | Visual (cores por classe, retratos, roleta, resultado e histórico) |
+| \`style.css\` | Visual (cores por classe, retratos, roleta, resultado, histórico e animações) |
 | \`app.js\` | Lógica do sorteio, filtros, animação, retratos e histórico |
 | \`agents.js\` | Lista de agents |
+| \`efeitos.js\` | Sons (Web Audio) e partículas (canvas), sem bibliotecas |
 
 ## Aviso
 

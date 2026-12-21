@@ -29,6 +29,7 @@
     historico: document.getElementById("historico"),
     historicoVazio: document.getElementById("historico-vazio"),
     limpar: document.getElementById("btn-limpar"),
+    som: document.getElementById("btn-som"),
   };
 
   const estado = carregar();
@@ -155,6 +156,7 @@
     const padrao = {
       classes: Object.keys(CLASSES),
       evitarRepeticao: true,
+      som: true,
       historico: [],
     };
     try {
@@ -165,6 +167,7 @@
           ? salvo.classes.filter((c) => CLASSES[c])
           : padrao.classes,
         evitarRepeticao: salvo.evitarRepeticao !== false,
+        som: salvo.som !== false,
         historico: Array.isArray(salvo.historico)
           ? salvo.historico.filter((n) => AGENTS.some((a) => a.nome === n)).slice(0, TAMANHO_HISTORICO)
           : [],
@@ -221,6 +224,7 @@
 
   function alternarClasse(chave) {
     if (girando) return;
+    EF.som.clique();
     if (estado.classes.includes(chave)) {
       estado.classes = estado.classes.filter((c) => c !== chave);
     } else {
@@ -269,14 +273,26 @@
     return { largura, vao, passo: largura + vao };
   }
 
-  function posicionar(indice, deslocamento, animar, duracao) {
+  const EF = window.EFEITOS || { som: { preparar() {}, inicio() {}, tique() {}, revelar() {}, clique() {} }, explodir() {} };
+
+  function corDaClasse(classe) {
+    return getComputedStyle(document.documentElement).getPropertyValue("--" + classe).trim() || "#21d4a8";
+  }
+
+  // posição (em px) da faixa para que o cartão "indice" fique sob o marcador
+  function xPara(indice, deslocamento) {
     const { largura, passo } = medidas();
     const centro = el.janela.clientWidth / 2;
-    const x = centro - (indice * passo + largura / 2) - deslocamento;
-    el.faixa.style.transition = animar
-      ? "transform " + duracao + "ms cubic-bezier(0.08, 0.6, 0.12, 1)"
-      : "none";
-    el.faixa.style.transform = "translateX(" + x + "px)";
+    return centro - (indice * passo + largura / 2) - (deslocamento || 0);
+  }
+
+  function moverFaixa(x, desfoque) {
+    el.faixa.style.transform = "translate3d(" + x + "px, 0, 0)";
+    el.faixa.style.filter = desfoque > 0.3 ? "blur(" + desfoque.toFixed(1) + "px)" : "";
+  }
+
+  function posicionar(indice, deslocamento) {
+    moverFaixa(xPara(indice, deslocamento), 0);
   }
 
   // Faixa parada (antes de girar ou depois de mudar o filtro)
@@ -286,8 +302,18 @@
     const quantidade = Math.max(15, pool.length);
     const lista = [];
     while (lista.length < quantidade) lista.push(...embaralhar(pool));
-    lista.slice(0, quantidade).forEach((a) => el.faixa.appendChild(criarCartao(a)));
-    posicionar(Math.floor(quantidade / 2), 0, false);
+    lista.slice(0, quantidade).forEach((a, i) => {
+      const c = criarCartao(a);
+      c.classList.add("entrar");
+      c.style.setProperty("--i", String(Math.abs(i - Math.floor(quantidade / 2))));
+      el.faixa.appendChild(c);
+    });
+    posicionar(Math.floor(quantidade / 2), 0);
+  }
+
+  // curva do giro: arranca rápido e vai freando bem devagar no fim
+  function freio(t) {
+    return 1 - Math.pow(1 - t, 4);
   }
 
   function girar() {
@@ -299,10 +325,11 @@
     el.girar.disabled = true;
     el.girar.textContent = "Girando...";
     el.resultado.hidden = true;
+    el.janela.classList.remove("impacto");
+    el.janela.classList.add("girando");
+    document.body.classList.remove("revelado");
 
     const vencedor = escolherVencedor(pool);
-
-    // monta a faixa com cartões aleatórios e o vencedor numa posição fixa
     const lista = [];
     for (let i = 0; i < CARTOES_NA_GIRADA; i++) lista.push(sortear(pool));
     lista[POSICAO_VENCEDOR] = vencedor;
@@ -314,40 +341,101 @@
       return c;
     });
 
-    // começa mostrando o início da faixa
-    posicionar(3, 0, false);
-    void el.faixa.offsetWidth; // força o navegador a aplicar a posição inicial
-
-    // para em um ponto aleatório dentro do cartão vencedor, para dar suspense
-    const { largura } = medidas();
-    const folga = largura / 2 - 10;
+    const calmo = reduzirMovimento();
+    const { largura, passo } = medidas();
+    const centro = el.janela.clientWidth / 2;
+    const folga = largura / 2 - 12;
     const deslocamento = (aleatorio(1000) / 1000) * 2 * folga - folga;
-    const duracao = reduzirMovimento() ? 600 : 5200 + aleatorio(800);
+    const x0 = xPara(3, 0);
+    const xFinal = xPara(POSICAO_VENCEDOR, deslocamento);
+    // passa um pouco do ponto e volta, para dar aquele "quase"
+    const passou = calmo ? 0 : 14 + aleatorio(16);
+    const duracao = calmo ? 700 : 5600 + aleatorio(900);
+    const volta = calmo ? 0 : 450;
 
-    posicionar(POSICAO_VENCEDOR, deslocamento, true, duracao);
+    EF.som.preparar();
+    if (!calmo) EF.som.inicio();
 
-    let terminou = false;
-    const finalizar = () => {
-      if (terminou) return;
-      terminou = true;
-      el.faixa.removeEventListener("transitionend", finalizar);
-      cartoes[POSICAO_VENCEDOR].classList.add("vencedor");
-      mostrarResultado(vencedor);
+    let inicio = null;
+    let xAnterior = x0;
+    let ultimoIndice = -1;
+    let ultimoTique = 0;
+
+    function indiceNoMarcador(x) {
+      return Math.floor((centro - x + 6) / passo);
+    }
+
+    function quadro(agora) {
+      if (inicio === null) inicio = agora;
+      const t = agora - inicio;
+      let x;
+      if (t < duracao) {
+        x = x0 + (xFinal - passou - x0) * freio(t / duracao);
+      } else if (t < duracao + volta) {
+        const k = (t - duracao) / volta;
+        const suave = k * k * (3 - 2 * k);
+        x = xFinal - passou + passou * suave;
+      } else {
+        x = xFinal;
+      }
+
+      const velocidade = Math.abs(x - xAnterior);
+      xAnterior = x;
+      moverFaixa(x, calmo ? 0 : Math.min(6, velocidade * 0.12));
+
+      const i = indiceNoMarcador(x);
+      if (i !== ultimoIndice && i >= 0 && i < cartoes.length) {
+        if (ultimoIndice >= 0 && cartoes[ultimoIndice]) cartoes[ultimoIndice].classList.remove("no-marcador");
+        cartoes[i].classList.add("no-marcador");
+        el.janela.style.setProperty("--cor-marcador", corDaClasse(lista[i].classe));
+        ultimoIndice = i;
+        // limita os cliques para não virar um zumbido quando está rápido
+        if (!calmo && agora - ultimoTique > 45) {
+          EF.som.tique(Math.min(1, velocidade / 40));
+          ultimoTique = agora;
+        }
+      }
+
+      if (t < duracao + volta) {
+        requestAnimationFrame(quadro);
+      } else {
+        finalizar();
+      }
+    }
+
+    function finalizar() {
+      moverFaixa(xFinal, 0);
+      el.janela.classList.remove("girando");
+      cartoes.forEach((c) => c.classList.remove("no-marcador"));
+      const cartao = cartoes[POSICAO_VENCEDOR];
+      cartao.classList.add("vencedor");
+      mostrarResultado(vencedor, cartao, calmo);
       girando = false;
       el.girar.textContent = "Girar de novo";
       atualizarFiltros(false);
-    };
-    el.faixa.addEventListener("transitionend", finalizar);
-    setTimeout(finalizar, duracao + 300); // garantia caso o evento não dispare
+    }
+
+    requestAnimationFrame(quadro);
+  }
+
+  function centroDe(elemento) {
+    const r = elemento.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
   function renderizarResultado(agent) {
     const classe = CLASSES[agent.classe];
+    const cor = corDaClasse(agent.classe);
+    document.documentElement.style.setProperty("--cor-atual", cor);
+
+    const letras = Array.from(agent.nome)
+      .map((l, i) => '<span class="letra" style="--i:' + i + '">' + escapar(l) + "</span>")
+      .join("");
     el.resultadoCartao.className = "resultado-cartao " + agent.classe;
     el.resultadoCartao.innerHTML =
       icone(agent.classe) +
       "<div>" +
-      '<div class="nome">' + escapar(agent.nome) + "</div>" +
+      '<div class="nome" aria-label="' + escapar(agent.nome) + '">' + letras + "</div>" +
       '<div class="classe">' + escapar(classe ? classe.nome : agent.classe) + "</div>" +
       "</div>";
 
@@ -355,18 +443,39 @@
     el.resultado.hidden = false;
   }
 
-  function mostrarResultado(agent) {
+  function mostrarResultado(agent, cartao, calmo) {
     ultimoResultado = agent;
     renderizarResultado(agent);
+    const cor = corDaClasse(agent.classe);
+
+    // reinicia a animação de revelação
+    el.resultadoCartao.classList.remove("revelar");
+    void el.resultadoCartao.offsetWidth;
+    el.resultadoCartao.classList.add("revelar");
+
+    EF.som.revelar();
+    if (!calmo && cartao) {
+      el.janela.classList.remove("impacto");
+      void el.janela.offsetWidth;
+      el.janela.classList.add("impacto");
+      document.body.classList.add("revelado");
+      const cores = [cor, "#ffffff", cor, "#21d4a8"];
+      const a = centroDe(cartao);
+      EF.explodir(a.x, a.y, cores, 70);
+      setTimeout(() => {
+        const b = centroDe(el.resultadoCartao);
+        EF.explodir(b.x, b.y, cores, 110);
+      }, 180);
+    }
 
     estado.historico = [agent.nome].concat(estado.historico).slice(0, TAMANHO_HISTORICO);
     salvar();
-    mostrarHistorico();
+    mostrarHistorico(true);
   }
 
-  function mostrarHistorico() {
+  function mostrarHistorico(novo) {
     el.historico.innerHTML = "";
-    estado.historico.forEach((nome) => {
+    estado.historico.forEach((nome, i) => {
       const agent = AGENTS.find((a) => a.nome === nome);
       const li = document.createElement("li");
       li.className = agent ? agent.classe : "";
@@ -376,6 +485,7 @@
       const texto = document.createElement("span");
       texto.textContent = nome;
       li.appendChild(texto);
+      if (novo && i === 0) li.classList.add("novo");
       el.historico.appendChild(li);
     });
     el.historicoVazio.hidden = estado.historico.length > 0;
@@ -384,6 +494,20 @@
   // ---------- eventos ----------
 
   el.girar.addEventListener("click", girar);
+
+  function atualizarSom() {
+    EF.som.ligado = estado.som;
+    el.som.setAttribute("aria-pressed", String(estado.som));
+    el.som.setAttribute("aria-label", estado.som ? "Desligar o som" : "Ligar o som");
+    el.som.querySelector(".rotulo-som").textContent = estado.som ? "Som ligado" : "Som desligado";
+  }
+
+  el.som.addEventListener("click", () => {
+    estado.som = !estado.som;
+    salvar();
+    atualizarSom();
+    if (estado.som) EF.som.clique();
+  });
 
   el.evitar.addEventListener("change", () => {
     estado.evitarRepeticao = el.evitar.checked;
@@ -415,6 +539,7 @@
   // ---------- início ----------
 
   el.evitar.checked = estado.evitarRepeticao;
+  atualizarSom();
   montarFiltros();
   atualizarFiltros();
   mostrarHistorico();
