@@ -336,11 +336,70 @@ button:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .resultado-foto { width: 72px; height: 96px; }
   :root { --cartao: 96px; --vao: 10px; }
   .cartao .sigla { font-size: 1.7rem; }
   .resultado-cartao { padding: 14px 18px; gap: 12px; }
   .resultado-cartao svg { width: 36px; height: 36px; }
 }
+
+/* Fotos */
+
+.cartao .foto,
+.resultado-foto {
+  background-image: var(--img);
+  background-size: calc(var(--zoom, 1) * 100%) auto;
+  background-position: var(--px, 50%) var(--py, 20%);
+  background-repeat: no-repeat;
+}
+
+.cartao .foto {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cartao.com-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, transparent 50%, rgba(8, 11, 16, 0.9));
+}
+
+.cartao.com-foto .nome {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--texto);
+  z-index: 1;
+}
+
+.cartao svg { z-index: 1; }
+
+.resultado-foto {
+  width: 96px;
+  height: 128px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid var(--cor);
+}
+
+.credito {
+  margin: 10px auto 0;
+  max-width: 560px;
+  font-size: 0.78rem;
+  color: var(--texto-2);
+}
+
+.credito a, .creditos a { color: var(--texto-2); }
+
+.creditos { margin-top: 10px; text-align: left; max-width: 680px; margin-inline: auto; }
+.creditos summary { cursor: pointer; text-align: center; }
+.creditos ul { padding-left: 18px; }
+.creditos li { margin: 4px 0; }
 
 /* Cores por classe: no fim do arquivo para valer também no resultado e no histórico */
 .duelista, .historico-lista li.duelista { --cor: var(--duelista); }

@@ -43,6 +43,7 @@
     <section class="resultado" id="resultado" aria-live="polite" hidden>
       <p class="rotulo">Seu agent é</p>
       <div class="resultado-cartao" id="resultado-cartao"></div>
+      <p class="credito" id="credito" hidden></p>
     </section>
 
     <section class="historico painel" aria-labelledby="titulo-historico">
@@ -56,10 +57,16 @@
 
     <footer class="rodape">
       <p>Projeto de fã, sem ligação com a Riot Games. VALORANT e os nomes dos agents são marcas da Riot Games, Inc.</p>
+      <details class="creditos">
+        <summary>Créditos das fotos</summary>
+        <p>As fotos são de cosplayers, publicadas no Wikimedia Commons com licença Creative Commons. Agents sem foto livre usam o visual padrão.</p>
+        <ul id="lista-creditos"></ul>
+      </details>
     </footer>
   </main>
 
   <script src="agents.js"></script>
+  <script src="imagens.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

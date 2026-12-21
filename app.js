@@ -3,6 +3,7 @@
 
   const AGENTS = window.AGENTS || [];
   const CLASSES = window.CLASSES || {};
+  const IMAGENS = window.IMAGENS || {};
   const CHAVE_STORAGE = "roleta-do-agent:v1";
   const TAMANHO_HISTORICO = 10;
   const CARTOES_NA_GIRADA = 64;
@@ -25,6 +26,7 @@
     girar: document.getElementById("btn-girar"),
     resultado: document.getElementById("resultado"),
     resultadoCartao: document.getElementById("resultado-cartao"),
+    credito: document.getElementById("credito"),
     historico: document.getElementById("historico"),
     historicoVazio: document.getElementById("historico-vazio"),
     limpar: document.getElementById("btn-limpar"),
@@ -176,14 +178,55 @@
     if (!girando && reconstruir) montarFaixaParada(pool);
   }
 
+  // Cria o elemento com a foto do agent, enquadrada conforme imagens.js.
+  // Se a foto não carregar, o elemento fica transparente e o visual padrão aparece.
+  function criarFoto(nome, classe) {
+    const img = IMAGENS[nome];
+    if (!img) return null;
+    const foco = img.foco || {};
+    const div = document.createElement("div");
+    div.className = classe;
+    div.setAttribute("role", "img");
+    div.setAttribute("aria-label", "Foto de cosplay de " + nome);
+    div.style.setProperty("--img", 'url("' + encodeURI(decodeURI(img.url)) + '")');
+    div.style.setProperty("--zoom", String(foco.zoom || 1));
+    div.style.setProperty("--px", (foco.x ?? 50) + "%");
+    div.style.setProperty("--py", (foco.y ?? 20) + "%");
+    return div;
+  }
+
   function criarCartao(agent) {
     const div = document.createElement("div");
     div.className = "cartao " + agent.classe;
     div.innerHTML =
-      icone(agent.classe) +
       '<span class="sigla">' + escapar(sigla(agent.nome)) + "</span>" +
       '<span class="nome">' + escapar(agent.nome) + "</span>";
+    const foto = criarFoto(agent.nome, "foto");
+    if (foto) {
+      div.classList.add("com-foto");
+      div.insertBefore(foto, div.firstChild);
+    }
+    div.insertAdjacentHTML("afterbegin", icone(agent.classe));
     return div;
+  }
+
+  function textoCredito(img) {
+    return (
+      'Foto: <a href="' + escapar(img.pagina) + '" target="_blank" rel="noopener">' +
+      escapar(img.titulo) + "</a>, por " + escapar(img.autor) + ", " +
+      '<a href="' + escapar(img.licencaUrl) + '" target="_blank" rel="noopener">' +
+      escapar(img.licenca) + "</a>. Imagem recortada."
+    );
+  }
+
+  function montarCreditos() {
+    const lista = document.getElementById("lista-creditos");
+    if (!lista) return;
+    Object.keys(IMAGENS).forEach((nome) => {
+      const li = document.createElement("li");
+      li.innerHTML = "<strong>" + escapar(nome) + ":</strong> " + textoCredito(IMAGENS[nome]);
+      lista.appendChild(li);
+    });
   }
 
   function medidas() {
@@ -267,13 +310,18 @@
 
   function mostrarResultado(agent) {
     const classe = CLASSES[agent.classe];
+    const img = IMAGENS[agent.nome];
     el.resultadoCartao.className = "resultado-cartao " + agent.classe;
     el.resultadoCartao.innerHTML =
-      icone(agent.classe) +
+      (img ? "" : icone(agent.classe)) +
       "<div>" +
       '<div class="nome">' + escapar(agent.nome) + "</div>" +
       '<div class="classe">' + escapar(classe ? classe.nome : agent.classe) + "</div>" +
       "</div>";
+    const foto = criarFoto(agent.nome, "resultado-foto");
+    if (foto) el.resultadoCartao.insertBefore(foto, el.resultadoCartao.firstChild);
+    el.credito.innerHTML = img ? textoCredito(img) : "";
+    el.credito.hidden = !img;
     el.resultado.hidden = false;
 
     estado.historico = [agent.nome].concat(estado.historico).slice(0, TAMANHO_HISTORICO);
@@ -328,6 +376,7 @@
 
   el.evitar.checked = estado.evitarRepeticao;
   montarFiltros();
+  montarCreditos();
   atualizarFiltros();
   mostrarHistorico();
 })();

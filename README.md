@@ -11,6 +11,7 @@ Depois de ativar o GitHub Pages (veja abaixo), o jogo fica em https://imrafaelde
 - Evitar que o mesmo agent saia duas vezes seguidas (opção ligada por padrão).
 - Ver os últimos 10 sorteios. Os filtros e o histórico ficam salvos no navegador.
 - Girar com a tecla **Espaço**.
+- Fotos de cosplay com licença Creative Commons para alguns agents (veja [CREDITOS.md](CREDITOS.md)).
 
 ## Como rodar no seu computador
 
@@ -47,7 +48,9 @@ A lista atual tem 30 agents (conferida em 21/12/2026; o mais recente é Hush).
 | `style.css` | Visual (cores por classe, roleta, resultado) |
 | `app.js` | Lógica do sorteio, filtros, animação e histórico |
 | `agents.js` | Lista de agents e classes |
+| `imagens.js` | Fotos com licença livre e seus créditos |
+| `CREDITOS.md` | Autor e licença de cada foto |
 
 ## Aviso
 
-Projeto de fã, sem fins lucrativos e sem nenhuma ligação com a Riot Games. VALORANT e os nomes dos agents são marcas da Riot Games, Inc. Este projeto não usa artes, ícones, logos nem fontes oficiais do jogo: o visual é original e usa apenas os nomes dos agents.
+Projeto de fã, sem fins lucrativos e sem nenhuma ligação com a Riot Games. VALORANT e os nomes dos agents são marcas da Riot Games, Inc. Este projeto não usa artes, ícones, logos nem fontes oficiais do jogo: o visual é original e usa apenas os nomes dos agents, além de fotos de cosplay com licença Creative Commons listadas em [CREDITOS.md](CREDITOS.md).
