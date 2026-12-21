@@ -218,10 +218,6 @@ body {
   box-shadow: 0 0 0 2px var(--cor), 0 0 28px color-mix(in srgb, var(--cor) 60%, transparent);
 }
 
-.duelista { --cor: var(--duelista); }
-.iniciador { --cor: var(--iniciador); }
-.controlador { --cor: var(--controlador); }
-.sentinela { --cor: var(--sentinela); }
 
 .girar {
   font: inherit;
@@ -345,3 +341,9 @@ button:focus-visible, input:focus-visible {
   .resultado-cartao { padding: 14px 18px; gap: 12px; }
   .resultado-cartao svg { width: 36px; height: 36px; }
 }
+
+/* Cores por classe: no fim do arquivo para valer também no resultado e no histórico */
+.duelista, .historico-lista li.duelista { --cor: var(--duelista); }
+.iniciador, .historico-lista li.iniciador { --cor: var(--iniciador); }
+.controlador, .historico-lista li.controlador { --cor: var(--controlador); }
+.sentinela, .historico-lista li.sentinela { --cor: var(--sentinela); }
