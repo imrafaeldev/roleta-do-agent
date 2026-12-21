@@ -7,6 +7,7 @@
   const TAMANHO_HISTORICO = 10;
   const CARTOES_NA_GIRADA = 64;
   const POSICAO_VENCEDOR = 56;
+  const URL_API_AGENTS = "https://valorant-api.com/v1/agents?isPlayableCharacter=true";
 
   const ICONES = {
     duelista: '<path d="M13.5 2 4 13.5h6.5L9 22l11-12.5h-6.5z"/>',
@@ -32,6 +33,7 @@
 
   const estado = carregar();
   let girando = false;
+  let ultimoResultado = null;
 
   // ---------- utilidades ----------
 
@@ -61,6 +63,14 @@
     return nome.replace(/[^A-Za-zÀ-ÿ]/g, "").slice(0, 2).toUpperCase();
   }
 
+  function normalizarNome(nome) {
+    return String(nome || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+
   function icone(classe) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[classe] || "") + "</svg>";
   }
@@ -73,6 +83,70 @@
 
   function reduzirMovimento() {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function adicionarRetrato(container, agent, classeImagem, fallback) {
+    if (!agent || !agent.imagem) return;
+
+    const img = document.createElement("img");
+    img.className = classeImagem;
+    img.src = agent.imagem;
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.decoding = "async";
+    img.addEventListener("load", () => {
+      if (fallback) fallback.hidden = true;
+    }, { once: true });
+    img.addEventListener("error", () => {
+      img.remove();
+      if (fallback) fallback.hidden = false;
+    }, { once: true });
+
+    container.prepend(img);
+  }
+
+  // ---------- retratos oficiais ----------
+
+  async function carregarRetratos() {
+    try {
+      const resposta = await fetch(URL_API_AGENTS, { cache: "force-cache" });
+      if (!resposta.ok) throw new Error("A API respondeu com status " + resposta.status);
+
+      const payload = await resposta.json();
+      if (!payload || !Array.isArray(payload.data)) {
+        throw new Error("A resposta da API não contém a lista de agents.");
+      }
+
+      const porNome = new Map(
+        payload.data
+          .filter((item) => item && item.isPlayableCharacter)
+          .map((item) => [
+            normalizarNome(item.displayName),
+            item.fullPortraitV2 || item.fullPortrait || item.displayIcon || null,
+          ])
+      );
+
+      let carregados = 0;
+      AGENTS.forEach((agent) => {
+        const imagem = porNome.get(normalizarNome(agent.nome));
+        if (imagem) {
+          agent.imagem = imagem;
+          carregados++;
+        }
+      });
+
+      console.info("Retratos carregados:", carregados + "/" + AGENTS.length);
+
+      if (carregados < AGENTS.length) {
+        console.warn("Alguns agents não possuem retrato disponível na API.");
+      }
+    } catch (erro) {
+      console.warn("Não foi possível carregar os retratos dos agents:", erro);
+    }
+
+    if (!girando) montarFaixaParada(agentsNaRoleta());
+    if (ultimoResultado) renderizarResultado(ultimoResultado);
+    mostrarHistorico();
   }
 
   // ---------- estado salvo ----------
@@ -183,12 +257,14 @@
       icone(agent.classe) +
       '<span class="sigla">' + escapar(sigla(agent.nome)) + "</span>" +
       '<span class="nome">' + escapar(agent.nome) + "</span>";
+
+    adicionarRetrato(div, agent, "retrato", div.querySelector(".sigla"));
     return div;
   }
 
   function medidas() {
     const estilo = getComputedStyle(document.documentElement);
-    const largura = parseFloat(estilo.getPropertyValue("--cartao")) || 120;
+    const largura = parseFloat(estilo.getPropertyValue("--cartao")) || 132;
     const vao = parseFloat(estilo.getPropertyValue("--vao")) || 12;
     return { largura, vao, passo: largura + vao };
   }
@@ -265,7 +341,7 @@
     setTimeout(finalizar, duracao + 300); // garantia caso o evento não dispare
   }
 
-  function mostrarResultado(agent) {
+  function renderizarResultado(agent) {
     const classe = CLASSES[agent.classe];
     el.resultadoCartao.className = "resultado-cartao " + agent.classe;
     el.resultadoCartao.innerHTML =
@@ -274,7 +350,14 @@
       '<div class="nome">' + escapar(agent.nome) + "</div>" +
       '<div class="classe">' + escapar(classe ? classe.nome : agent.classe) + "</div>" +
       "</div>";
+
+    adicionarRetrato(el.resultadoCartao, agent, "retrato-resultado");
     el.resultado.hidden = false;
+  }
+
+  function mostrarResultado(agent) {
+    ultimoResultado = agent;
+    renderizarResultado(agent);
 
     estado.historico = [agent.nome].concat(estado.historico).slice(0, TAMANHO_HISTORICO);
     salvar();
@@ -287,7 +370,12 @@
       const agent = AGENTS.find((a) => a.nome === nome);
       const li = document.createElement("li");
       li.className = agent ? agent.classe : "";
-      li.textContent = nome;
+
+      if (agent) adicionarRetrato(li, agent, "retrato-historico");
+
+      const texto = document.createElement("span");
+      texto.textContent = nome;
+      li.appendChild(texto);
       el.historico.appendChild(li);
     });
     el.historicoVazio.hidden = estado.historico.length > 0;
@@ -330,4 +418,5 @@
   montarFiltros();
   atualizarFiltros();
   mostrarHistorico();
+  carregarRetratos();
 })();
