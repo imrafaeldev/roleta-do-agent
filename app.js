@@ -275,6 +275,8 @@
 
   const EF = window.EFEITOS || { som: { preparar() {}, inicio() {}, tique() {}, revelar() {}, clique() {} }, explodir() {} };
 
+  const FD = window.FUNDO || { cor() {}, velocidade() {}, explodir() {}, girando() {} };
+
   function corDaClasse(classe) {
     return getComputedStyle(document.documentElement).getPropertyValue("--" + classe).trim() || "#21d4a8";
   }
@@ -355,6 +357,7 @@
 
     EF.som.preparar();
     if (!calmo) EF.som.inicio();
+    FD.girando(true);
 
     let inicio = null;
     let xAnterior = x0;
@@ -382,12 +385,15 @@
       const velocidade = Math.abs(x - xAnterior);
       xAnterior = x;
       moverFaixa(x, calmo ? 0 : Math.min(6, velocidade * 0.12));
+      FD.velocidade(Math.min(1, velocidade / 45));
 
       const i = indiceNoMarcador(x);
       if (i !== ultimoIndice && i >= 0 && i < cartoes.length) {
         if (ultimoIndice >= 0 && cartoes[ultimoIndice]) cartoes[ultimoIndice].classList.remove("no-marcador");
         cartoes[i].classList.add("no-marcador");
-        el.janela.style.setProperty("--cor-marcador", corDaClasse(lista[i].classe));
+        const corCartao = corDaClasse(lista[i].classe);
+        el.janela.style.setProperty("--cor-marcador", corCartao);
+        FD.cor(corCartao);
         ultimoIndice = i;
         // limita os cliques para não virar um zumbido quando está rápido
         if (!calmo && agora - ultimoTique > 45) {
@@ -405,6 +411,7 @@
 
     function finalizar() {
       moverFaixa(xFinal, 0);
+      FD.girando(false);
       el.janela.classList.remove("girando");
       cartoes.forEach((c) => c.classList.remove("no-marcador"));
       const cartao = cartoes[POSICAO_VENCEDOR];
@@ -447,6 +454,7 @@
     ultimoResultado = agent;
     renderizarResultado(agent);
     const cor = corDaClasse(agent.classe);
+    FD.cor(cor);
 
     // reinicia a animação de revelação
     el.resultadoCartao.classList.remove("revelar");
@@ -467,6 +475,7 @@
       const cores = [cor, "#ffffff", cor, "#21d4a8"];
       const a = centroDe(cartao);
       EF.explodir(a.x, a.y, cores, 70);
+      FD.explodir(a.x, a.y);
       setTimeout(() => {
         const b = centroDe(el.resultadoCartao);
         EF.explodir(b.x, b.y, cores, 110);

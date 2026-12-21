@@ -366,6 +366,15 @@ body.revelado::before { opacity: 1; animation: pulsar-fundo 2.4s ease-in-out 0.2
   50% { opacity: 0.55; }
 }
 
+.fundo {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  pointer-events: none;
+}
+
 .particulas {
   position: fixed;
   inset: 0;
