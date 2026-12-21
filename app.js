@@ -188,7 +188,7 @@
     div.className = classe;
     div.setAttribute("role", "img");
     div.setAttribute("aria-label", "Foto de cosplay de " + nome);
-    div.style.setProperty("--img", 'url("' + encodeURI(decodeURI(img.url)) + '")');
+    div.style.setProperty("--img", 'url("' + img.url.replace(/["\\]/g, "") + '")');
     div.style.setProperty("--zoom", String(foco.zoom || 1));
     div.style.setProperty("--px", (foco.x ?? 50) + "%");
     div.style.setProperty("--py", (foco.y ?? 20) + "%");
