@@ -5,8 +5,8 @@
   const CLASSES = window.CLASSES || {};
   const CHAVE_STORAGE = "roleta-do-agent:v1";
   const TAMANHO_HISTORICO = 10;
-  const CARTOES_NA_GIRADA = 64;
-  const POSICAO_VENCEDOR = 56;
+  const CARTOES_NA_GIRADA = 32;
+  const POSICAO_VENCEDOR = 24;
   const URL_API_AGENTS = "https://valorant-api.com/v1/agents?isPlayableCharacter=true";
 
   const ICONES = {
@@ -313,9 +313,10 @@
     posicionar(Math.floor(quantidade / 2), 0);
   }
 
-  // curva do giro: arranca rápido e vai freando bem devagar no fim
+  // curva do giro: ganha velocidade no começo e vai freando bem devagar no fim
   function freio(t) {
-    return 1 - Math.pow(1 - t, 4);
+    const arranque = Math.min(1, t / 0.12);
+    return (1 - Math.pow(1 - t, 3)) * arranque * arranque * (3 - 2 * arranque);
   }
 
   function girar() {
@@ -352,8 +353,8 @@
     const xFinal = xPara(POSICAO_VENCEDOR, deslocamento);
     // passa um pouco do ponto e volta, para dar aquele "quase"
     const passou = calmo ? 0 : 14 + aleatorio(16);
-    const duracao = calmo ? 700 : 5600 + aleatorio(900);
-    const volta = calmo ? 0 : 450;
+    const duracao = calmo ? 700 : 6400 + aleatorio(900);
+    const volta = calmo ? 0 : 650;
 
     EF.som.preparar();
     if (!calmo) EF.som.inicio();
@@ -384,8 +385,8 @@
 
       const velocidade = Math.abs(x - xAnterior);
       xAnterior = x;
-      moverFaixa(x, calmo ? 0 : Math.min(6, velocidade * 0.12));
-      FD.velocidade(Math.min(1, velocidade / 45));
+      moverFaixa(x, calmo ? 0 : Math.min(4, velocidade * 0.12));
+      FD.velocidade(Math.min(1, velocidade / 28));
 
       const i = indiceNoMarcador(x);
       if (i !== ultimoIndice && i >= 0 && i < cartoes.length) {
@@ -397,7 +398,7 @@
         ultimoIndice = i;
         // limita os cliques para não virar um zumbido quando está rápido
         if (!calmo && agora - ultimoTique > 45) {
-          EF.som.tique(Math.min(1, velocidade / 40));
+          EF.som.tique(Math.min(1, velocidade / 28));
           ultimoTique = agora;
         }
       }
