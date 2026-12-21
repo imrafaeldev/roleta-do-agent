@@ -347,3 +347,104 @@ button:focus-visible, input:focus-visible {
 .iniciador, .historico-lista li.iniciador { --cor: var(--iniciador); }
 .controlador, .historico-lista li.controlador { --cor: var(--controlador); }
 .sentinela, .historico-lista li.sentinela { --cor: var(--sentinela); }
+
+
+/* Retratos dos agents */
+
+.cartao {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cartao::after {
+  content: "";
+  position: absolute;
+  inset: 20% 0 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 15%, rgba(13, 17, 23, 0.18) 48%, rgba(13, 17, 23, 0.94) 100%);
+}
+
+.cartao .retrato {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center 28%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.32));
+  pointer-events: none;
+}
+
+.cartao .sigla {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.cartao .nome {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 5px 4px 6px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(180deg, transparent, rgba(13, 17, 23, 0.88));
+}
+
+.cartao svg {
+  z-index: 2;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+.resultado-cartao {
+  min-height: 150px;
+  overflow: hidden;
+}
+
+.resultado-cartao .retrato-resultado {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 150px;
+  align-self: flex-end;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+}
+
+.resultado-cartao > div {
+  position: relative;
+  z-index: 1;
+}
+
+.historico-lista li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+}
+
+.historico-lista .retrato-historico {
+  width: 30px;
+  height: 34px;
+  flex: none;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+}
+
+@media (max-width: 520px) {
+  :root { --cartao: 108px; }
+  .resultado-cartao {
+    min-height: 124px;
+    padding: 10px 14px;
+  }
+  .resultado-cartao .retrato-resultado {
+    flex-basis: 88px;
+    width: 88px;
+    height: 124px;
+  }
+}
